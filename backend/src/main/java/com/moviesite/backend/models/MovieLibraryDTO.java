@@ -1,4 +1,4 @@
-package com.webdev.backend.models;
+package com.moviesite.backend.models;
 
 public class MovieLibraryDTO {
     private int tmdbId;

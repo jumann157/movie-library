@@ -1,4 +1,4 @@
-package com.webdev.backend.models;
+package com.moviesite.backend.models;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 

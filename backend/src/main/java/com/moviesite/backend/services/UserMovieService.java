@@ -1,15 +1,15 @@
-package com.webdev.backend.services;
+package com.moviesite.backend.services;
 
 import java.util.ArrayList;
 import java.util.List;
 
 import org.springframework.stereotype.Service;
 
-import com.webdev.backend.entity.Movie;
-import com.webdev.backend.entity.User;
-import com.webdev.backend.entity.UserMovies;
-import com.webdev.backend.models.MovieLibraryDTO;
-import com.webdev.backend.repository.UserMovieRepository;
+import com.moviesite.backend.entity.Movie;
+import com.moviesite.backend.entity.User;
+import com.moviesite.backend.entity.UserMovies;
+import com.moviesite.backend.models.MovieLibraryDTO;
+import com.moviesite.backend.repository.UserMovieRepository;
 
 @Service
 public class UserMovieService {

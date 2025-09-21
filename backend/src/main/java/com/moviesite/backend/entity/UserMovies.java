@@ -1,4 +1,4 @@
-package com.webdev.backend.entity;
+package com.moviesite.backend.entity;
 
 import java.time.LocalDateTime;
 

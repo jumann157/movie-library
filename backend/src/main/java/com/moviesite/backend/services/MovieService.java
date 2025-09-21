@@ -1,9 +1,9 @@
-package com.webdev.backend.services;
+package com.moviesite.backend.services;
 
-import com.webdev.backend.models.MovieResponse;
-import com.webdev.backend.models.MovieDTO;
-import com.webdev.backend.entity.Movie;
-import com.webdev.backend.repository.MovieRepository;
+import com.moviesite.backend.models.MovieResponse;
+import com.moviesite.backend.models.MovieDTO;
+import com.moviesite.backend.entity.Movie;
+import com.moviesite.backend.repository.MovieRepository;
 
 import java.time.LocalDate;
 import java.util.Optional;

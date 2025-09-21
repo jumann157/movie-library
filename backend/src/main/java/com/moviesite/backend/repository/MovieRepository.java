@@ -1,6 +1,6 @@
-package com.webdev.backend.repository;
+package com.moviesite.backend.repository;
 
-import com.webdev.backend.entity.Movie;
+import com.moviesite.backend.entity.Movie;
 
 import java.util.Optional;
 

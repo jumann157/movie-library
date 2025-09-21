@@ -1,9 +1,9 @@
-package com.webdev.backend.services;
+package com.moviesite.backend.services;
 
 import org.springframework.stereotype.Service;
 
-import com.webdev.backend.entity.User;
-import com.webdev.backend.repository.UserRepository;
+import com.moviesite.backend.entity.User;
+import com.moviesite.backend.repository.UserRepository;
 
 @Service
 public class UserService {

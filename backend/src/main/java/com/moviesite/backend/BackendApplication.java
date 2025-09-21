@@ -1,4 +1,4 @@
-package com.webdev.backend;
+package com.moviesite.backend;
 
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;

@@ -1,4 +1,4 @@
-package com.webdev.backend.controllers;
+package com.moviesite.backend.controllers;
 
 import org.springframework.web.bind.annotation.RestController;
 
@@ -7,13 +7,13 @@ import java.util.List;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.CrossOrigin;
 
-import com.webdev.backend.entity.User;
-import com.webdev.backend.models.MovieDTO;
-import com.webdev.backend.models.MovieLibraryDTO;
-import com.webdev.backend.models.MovieResponse;
-import com.webdev.backend.services.MovieService;
-import com.webdev.backend.services.UserMovieService;
-import com.webdev.backend.services.UserService;
+import com.moviesite.backend.entity.User;
+import com.moviesite.backend.models.MovieDTO;
+import com.moviesite.backend.models.MovieLibraryDTO;
+import com.moviesite.backend.models.MovieResponse;
+import com.moviesite.backend.services.MovieService;
+import com.moviesite.backend.services.UserMovieService;
+import com.moviesite.backend.services.UserService;
 
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
