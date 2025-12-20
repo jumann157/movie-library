@@ -3,11 +3,13 @@ const movieFormOne = document.querySelector(".movie-form.first");
 const movieFormTwo = document.querySelector(".movie-form.second");
 const sideMenu = document.querySelector("#description-side-menu");
 const movieCard = document.querySelectorAll(".movie-card");
+const libraryContainer = document.getElementById("library-container");
 const BASE_URL = 'http://localhost:8080';
 
 document.addEventListener('DOMContentLoaded', async () => {
     const data = await loadLibraryFromDb();
     loadUiLibrary(data);
+    console.log("filling library");
 });
 
 // Event listener for the + button
@@ -44,8 +46,26 @@ formCloseIcon.forEach(icon => {
 });
 
 // Opens movie description sidebar
+console.log(movieCard);
+console.log(libraryContainer);
+
+libraryContainer.addEventListener('click', e => {
+    console.log(e);
+    const cardClicked = e.target.closest(".movie-card");
+    if(cardClicked) {
+        let movieId = clicked.dataset.tmdbId;
+        console.log(movieId);
+        openDescriptionMenu(movieId);
+    }
+});
+
+function openDescriptionMenu(movieId) {
+    // let movie = 
+    // movieCards.forEach(car)
+}
 movieCard.forEach(card => {
     card.addEventListener('click', e => {
+        console.log(e);
         sideMenu.style.display = "block";
     });
 });
@@ -140,7 +160,7 @@ function fadeOut(element, intervalID) {
     }
 }
 
-// event listener on target movie search results 
+// event listener on target movie search result
 resultsContainer.addEventListener('click', event => {
 const target = event.target.closest("li");
 if(target) {
@@ -218,6 +238,7 @@ async function sendMovieToBackend(movieElement) {
 
         if(res.ok) {
             const data = await loadLibraryFromDb();
+            console.log(data);
             loadUiLibrary(data);
             closeForm();
         }

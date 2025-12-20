@@ -4,6 +4,8 @@ public class MovieLibraryDTO {
     private int tmdbId;
     private String posterPath;
     private String movieTitle;
+    private String overview;
+    private String releaseDate;
 
     public MovieLibraryDTO(int tmdbId, String posterPath, String movieTitle) {
         this.tmdbId = tmdbId;
