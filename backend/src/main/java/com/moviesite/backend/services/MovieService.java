@@ -32,7 +32,7 @@ public class MovieService {
     public MovieResponse searchMovies(String query) {
         return webClient.get().uri("/search/movie?api_key={apiKey}&query={query}", apiKey, query)
                         .retrieve()
-                        .bodyToMono(MovieResponse.class)
+                        .bodyToMono(MovieResponse.class) // turns JSON to MovieResponse object
                         .block();
     }
 

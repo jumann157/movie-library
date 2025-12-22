@@ -12,6 +12,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     console.log("filling library");
 });
 
+//@ First User Step
 // Event listener for the + button
 const addButton = document.querySelector("#button-container button");
 addButton.addEventListener('click',  e => {
@@ -85,10 +86,15 @@ function closeForm() {
     addButton.style.display = "block";
 }
 
+//@ User Step 2: Search for a movie (via api)
 // search button functionality
 const searchForm = document.getElementById("search-form");
 const searchInput = searchForm.querySelector("input");
 const resultsContainer = document.getElementById("search-results");
+
+let allMovies = [];
+let currentIndex = 0;
+const moviesPerPage = 7;
 // fetch results
 searchForm.addEventListener('submit', async(e) => {
     e.preventDefault();
@@ -97,11 +103,13 @@ searchForm.addEventListener('submit', async(e) => {
     if(!query) return; // returns nothing if input is empty
 
     try {
-        const response = await fetch(`${BASE_URL}/search?query=${query}`); //gets response object
+        const response = await fetch(`${BASE_URL}/search?query=${query}&sort_by=popularity.desc`); //gets response object
         if(!response.ok) throw new Error('Failed!');
         const data = await response.json(); // turns it to json
         // console.log(data);
 
+        allMovies = data.results;
+        currentIndex = 0;
         displaySearchResults(data); //updates front-end
     } catch(error) {
         console.error('Search failed: ', error);
@@ -111,17 +119,23 @@ searchForm.addEventListener('submit', async(e) => {
     searchInput.value = "";
 });
 
+//@ User Step 3: displays search results
 // display results
-function displaySearchResults(movieList) {
+//* movieListResult -> the result from the api
+//* movieSearchListDisplay -> the ul tag where the results will be displayed
+function displaySearchResults(movieListResult) {
     resultsContainer.style.display = "block";
-    const listul = resultsContainer.querySelector("ul");
-    listul.innerHTML = "";
-    for(let i = 0; i < movieList.results.length; i++) {
-        const movie = movieList.results[i];
+    const movieSearchListDisplay = resultsContainer.querySelector("ul");
+    movieSearchListDisplay.innerHTML = "";
+
+    const moviesToShow = movieListResult.results.splice(currentIndex, currentIndex + moviesPerPage);
+
+    for(let i = 0; i < moviesToShow.length; i++) {
+        const movie = moviesToShow[i];
         const poster = movie.poster_path 
         ? `<img src="https://image.tmdb.org/t/p/original/${movie.poster_path}" alt="${movie.original_title}"></img>`
         : `<div style="height: 80px; width: 60px; border: 1px solid black"> <p style="margin: 0; font-size: 10px;">Poster not available</p> </div>`;
-        listul.insertAdjacentHTML('beforeend', 
+        movieSearchListDisplay.insertAdjacentHTML('beforeend', 
             // store movie data in data attributes
             `
             <li
@@ -141,7 +155,11 @@ function displaySearchResults(movieList) {
     resultsContainer.style.display = "block";
 }
 
-// user feedback on movie duplicates in library
+function nextPage() {
+
+}
+
+// user alert that movie is already in library
 function displayAlreadyExistsAlertInSearchResults(target) {
     const p = target.querySelector('p');
     p.insertAdjacentHTML('beforeend', '<div class="search-alert">Already exists in your library</div>');
@@ -160,6 +178,7 @@ function fadeOut(element, intervalID) {
     }
 }
 
+//@ User Step 4: click event on selected movie, then sent to database
 // event listener on target movie search result
 resultsContainer.addEventListener('click', event => {
 const target = event.target.closest("li");
@@ -215,6 +234,8 @@ async function loadLibraryFromDb() {
     }
 }
 
+//@ User Step 4.5: database method
+//* movieElement -> movie object to add to database (movie added to the library)
 // adds movie to database, called when user clicks on one of the search results
 async function sendMovieToBackend(movieElement) {
     // Extract data from data attributes

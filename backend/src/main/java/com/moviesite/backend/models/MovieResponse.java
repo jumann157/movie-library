@@ -31,4 +31,11 @@ public class MovieResponse {
     public int getTotal_results() {
         return total_results;
     }
+
+    @Override
+    public String toString() {
+        return "MovieResponse [movieList=" + movieList + ", page=" + page + ", total_results=" + total_results + "]";
+    }
+
+    
 }

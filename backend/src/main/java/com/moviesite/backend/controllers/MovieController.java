@@ -35,15 +35,18 @@ public class MovieController {
         this.userService = userService;
     }
 
+    // searches for movies from api
     @GetMapping("/search")
     public MovieResponse getMovieList(@RequestParam String query) {
-        return movieService.searchMovies(query);
+        MovieResponse response = movieService.searchMovies(query);
+        System.out.println("MOVIE RESPONSE: " + response.toString());
+        return response;
     }
 
     @PostMapping("/add")
     public ResponseEntity<String> addMovieToDb(@RequestBody MovieDTO movie) {
         try {
-            movieService.checkDuplicates(movie); // checks if movie already exists in Movie Entity, if not it adds it
+            movieService.checkDuplicates(movie); // checks if movie already exists in Movie Entity (database), if not it adds it
             // checks if movie already exists in UserMovie Entity, if not it adds it
             boolean isDuplicate = userMovieService.checkUserMovieDuplicates(userService.getUser("abc123"), movieService.getMovie(movie.getId()));
             if(isDuplicate) {
