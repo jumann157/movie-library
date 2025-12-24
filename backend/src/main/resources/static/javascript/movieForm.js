@@ -195,6 +195,15 @@ function createMovieCard(movie) {
     movieCard.className = "movie-card";
     movieCard.dataset.tmdbId = movie.tmdbId; //add tmbdb id as data attribute
 
+    // add minus icon
+    const minusIcon = document.createElement('i');
+    minusIcon.className = "fa-solid fa-circle-minus";
+    minusIcon.addEventListener('click', e => {
+        console.log(e);
+        console.log("removed!");
+    }
+    );
+
     // create img element for poster
     const posterImg = document.createElement('img');
     posterImg.src = `https://image.tmdb.org/t/p/original/${movie.posterPath}`;
@@ -202,6 +211,7 @@ function createMovieCard(movie) {
     posterImg.className = "poster";
     
     // append to movieCard
+    movieCard.appendChild(minusIcon);
     movieCard.appendChild(posterImg);
     return movieCard;
 }

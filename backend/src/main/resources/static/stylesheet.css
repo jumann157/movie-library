@@ -382,7 +382,7 @@ main {
     box-sizing: border-box;
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(11em, 12em));
-    grid-auto-rows: 20em;
+    grid-auto-rows: auto;
     gap: 20px 30px;
     padding: 20px 40px;
     z-index: 0;
@@ -390,7 +390,14 @@ main {
 
 .movie-card {
     width: 100%;
-    /* border: 1px solid black; */
+    border: 0px;
+    aspect-ratio: 2/3;
+    position: relative;
+    box-sizing: border-box;
+}
+
+.movie-card:hover {
+    border: 2px solid #4107F7;
 }
 
 .poster {
@@ -400,6 +407,16 @@ main {
     display: block;
     margin-left: auto;
     margin-right: auto;
+}
+
+.fa-circle-minus {
+    position: absolute;
+    z-index: 2;
+    margin: 2px;
+}
+
+.fa-circle-minus:hover {
+    color: red;
 }
 
 .caption {
