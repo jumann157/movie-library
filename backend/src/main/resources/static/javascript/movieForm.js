@@ -198,11 +198,7 @@ function createMovieCard(movie) {
     // add minus icon
     const minusIcon = document.createElement('i');
     minusIcon.className = "fa-solid fa-circle-minus";
-    minusIcon.addEventListener('click', e => {
-        console.log(e);
-        console.log("removed!");
-    }
-    );
+    minusIcon.addEventListener('click', () => deleteMovie(movie.tmdbId, movieCard));
 
     // create img element for poster
     const posterImg = document.createElement('img');
@@ -214,6 +210,25 @@ function createMovieCard(movie) {
     movieCard.appendChild(minusIcon);
     movieCard.appendChild(posterImg);
     return movieCard;
+}
+
+// deletes movie card from library (front-end only)
+async function deleteMovie(tmdbId, movie) {
+    console.log(movie);
+    try {
+        const res =  await fetch(`${BASE_URL}/library/${tmdbId}`, {
+            method: 'DELETE'
+        });
+    
+        if(res.ok) {
+            console.log("movie deleted");
+            movie.remove();
+        } else {
+            console.error("Failed to delete :(");
+        }
+    } catch (error) {
+        console.error('Error: ', error);
+    }
 }
 
 // loads movie cards to library

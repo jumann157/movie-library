@@ -6,6 +6,7 @@ import java.util.List;
 
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.CrossOrigin;
+import org.springframework.web.bind.annotation.DeleteMapping;
 
 import com.moviesite.backend.entity.User;
 import com.moviesite.backend.models.MovieDTO;
@@ -16,6 +17,7 @@ import com.moviesite.backend.services.UserMovieService;
 import com.moviesite.backend.services.UserService;
 
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -28,6 +30,10 @@ public class MovieController {
     private final MovieService movieService;
     private final UserMovieService userMovieService;
     private final UserService userService;
+
+    // for testing
+    private String username = "abc123";
+
 
     public MovieController(MovieService movieService, UserMovieService userMovieService, UserService userService) {
         this.movieService = movieService;
@@ -63,6 +69,13 @@ public class MovieController {
     public List<MovieLibraryDTO> loadLibrary() {
         User user = userService.getUser("abc123");
         return userMovieService.getUserLibrary(user);
+    }
+
+    @DeleteMapping("/library/{tmdbId}")
+    public ResponseEntity<Void> deleteMovie(@PathVariable Integer tmdbId){
+        User user = userService.getUser(username);
+        userMovieService.deleteUserMovie(user, tmdbId);
+        return ResponseEntity.noContent().build();
     }
     
 }

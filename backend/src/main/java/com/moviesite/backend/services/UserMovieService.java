@@ -2,21 +2,26 @@ package com.moviesite.backend.services;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import com.moviesite.backend.entity.Movie;
 import com.moviesite.backend.entity.User;
 import com.moviesite.backend.entity.UserMovies;
 import com.moviesite.backend.models.MovieLibraryDTO;
+import com.moviesite.backend.repository.MovieRepository;
 import com.moviesite.backend.repository.UserMovieRepository;
 
 @Service
 public class UserMovieService {
     private UserMovieRepository userMovieRepo;
+    private MovieRepository movieRepo;
 
-    public UserMovieService(UserMovieRepository userMovieRepo) {
+    public UserMovieService(UserMovieRepository userMovieRepo, MovieRepository movieRepo) {
         this.userMovieRepo = userMovieRepo;
+        this.movieRepo = movieRepo;
     }
 
     public void addUserMovie(User u, Movie m) {
@@ -43,16 +48,37 @@ public class UserMovieService {
 
         List<MovieLibraryDTO> movieLibrary = new ArrayList<>();
         for(UserMovies um : userMovies) {
-            movieLibrary.add(convertTMovieLibraryDTO(um));
+            movieLibrary.add(convertToMovieLibraryDTO(um));
         }
         return movieLibrary;
     }
 
-    public MovieLibraryDTO convertTMovieLibraryDTO(UserMovies userMovie) {
+    public MovieLibraryDTO convertToMovieLibraryDTO(UserMovies userMovie) {
         return new MovieLibraryDTO(
             userMovie.getMovie().getTmdbId(),
             userMovie.getMovie().getPosterPath(),
             userMovie.getMovie().getTitle()
             );
+    }
+
+    @Transactional
+    public void deleteUserMovie(User user, Integer tmdbId) {
+        Optional<Movie> movie = movieRepo.findByTmdbId(tmdbId);
+        System.out.println("All movies before deleting.");
+        printAllUserMovies(user);
+        if(movie.isPresent()) {
+            userMovieRepo.deleteByMovieAndUser(movie.orElseThrow(), user);
+        } else {
+            System.out.println("Movie is not present");
+        }
+        System.out.println("All movies after deleting.");
+        printAllUserMovies(user);
+    }
+
+    public void printAllUserMovies(User user) {
+        List<MovieLibraryDTO> allMovies = getUserLibrary(user);
+        for(MovieLibraryDTO movie : allMovies) {
+            System.out.println(movie.getMovieTitle());
+        }
     }
 }

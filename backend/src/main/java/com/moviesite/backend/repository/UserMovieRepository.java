@@ -7,8 +7,11 @@ import org.springframework.stereotype.Repository;
 
 import com.moviesite.backend.entity.User;
 import com.moviesite.backend.entity.UserMovies;
+import com.moviesite.backend.entity.Movie;
+
 
 @Repository
 public interface UserMovieRepository extends JpaRepository<UserMovies, Long>{
     List<UserMovies> findByUser(User user);
+    void deleteByMovieAndUser(Movie movie, User user);
 }
