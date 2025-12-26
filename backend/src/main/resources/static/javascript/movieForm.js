@@ -1,15 +1,15 @@
 const blurOverlay = document.querySelector(".blur-background");
 const movieFormOne = document.querySelector(".movie-form.first");
 const movieFormTwo = document.querySelector(".movie-form.second");
-const sideMenu = document.querySelector("#description-side-menu");
+const descriptionMenu = document.querySelector("#description-side-menu");
 const movieCard = document.querySelectorAll(".movie-card");
 const libraryContainer = document.getElementById("library-container");
 const BASE_URL = 'http://localhost:8080';
+const TMDB_IMAGE_URL = 'https://image.tmdb.org/t/p/w500/';
 
 document.addEventListener('DOMContentLoaded', async () => {
     const data = await loadLibraryFromDb();
     loadUiLibrary(data);
-    console.log("filling library");
 });
 
 //@ First User Step
@@ -51,30 +51,37 @@ console.log(movieCard);
 console.log(libraryContainer);
 
 libraryContainer.addEventListener('click', e => {
-    console.log(e);
     const cardClicked = e.target.closest(".movie-card");
     if(cardClicked) {
-        let movieId = clicked.dataset.tmdbId;
-        console.log(movieId);
-        openDescriptionMenu(movieId);
+        let movieId = cardClicked.dataset.tmdbId;
+        showOrHideDescriptionMenu(movieId);
     }
 });
 
 function openDescriptionMenu(movieId) {
-    // let movie = 
-    // movieCards.forEach(car)
-}
-movieCard.forEach(card => {
-    card.addEventListener('click', e => {
-        console.log(e);
-        sideMenu.style.display = "block";
-    });
-});
+    
+    const selectedMovie = libraryContainer.querySelector(`[data-tmdb-id="${movieId}"]`);
+    if(!selectedMovie) return;
 
-// event listen to close sideMenu
-const sideMenuCloseIcon = document.querySelector("#description-side-menu .fa-circle-xmark");
-sideMenuCloseIcon.addEventListener('click', e => {
-    sideMenu.style.display = "none";
+    // change the description elements to match the movie's details
+    descriptionMenu.querySelector("img").src = TMDB_IMAGE_URL.concat(selectedMovie.dataset.posterPath);
+    descriptionMenu.querySelector("h1").innerHTML = selectedMovie.dataset.title;
+    descriptionMenu.querySelector("p").innerHTML = selectedMovie.dataset.overview;
+}
+
+function showOrHideDescriptionMenu(movieId) {
+    openDescriptionMenu(movieId);
+    const state = window.getComputedStyle(descriptionMenu).display;
+
+    if (state == "none") {
+        descriptionMenu.style.display = "block";
+    }
+}
+
+// event listen to close descriptionMenu
+const descriptionMenuCloseIcon = document.querySelector("#description-side-menu .fa-circle-xmark");
+descriptionMenuCloseIcon.addEventListener('click', e => {
+    descriptionMenu.style.display = "none";
     
 });
 
@@ -103,7 +110,7 @@ searchForm.addEventListener('submit', async(e) => {
     if(!query) return; // returns nothing if input is empty
 
     try {
-        const response = await fetch(`${BASE_URL}/search?query=${query}&sort_by=popularity.desc`); //gets response object
+        const response = await fetch(`${BASE_URL}/search?query=${query}`); //gets response object
         if(!response.ok) throw new Error('Failed!');
         const data = await response.json(); // turns it to json
         // console.log(data);
@@ -194,6 +201,10 @@ function createMovieCard(movie) {
     const movieCard = document.createElement("div");
     movieCard.className = "movie-card";
     movieCard.dataset.tmdbId = movie.tmdbId; //add tmbdb id as data attribute
+    movieCard.dataset.title = movie.movieTitle;
+    movieCard.dataset.posterPath = movie.posterPath;
+    movieCard.dataset.overview = movie.overview;
+    movieCard.dataset.releaseDate = movie.releaseDate;
 
     // add minus icon
     const minusIcon = document.createElement('i');
@@ -212,16 +223,14 @@ function createMovieCard(movie) {
     return movieCard;
 }
 
-// deletes movie card from library (front-end only)
+// deletes movie card from library
 async function deleteMovie(tmdbId, movie) {
-    console.log(movie);
     try {
         const res =  await fetch(`${BASE_URL}/library/${tmdbId}`, {
             method: 'DELETE'
         });
     
         if(res.ok) {
-            console.log("movie deleted");
             movie.remove();
         } else {
             console.error("Failed to delete :(");
@@ -251,7 +260,6 @@ async function loadLibraryFromDb() {
     try {
         const res = await fetch(`${BASE_URL}/library`);
         const data = await res.json(); //list of json objects
-
         return data;
     } 
     catch (error) {

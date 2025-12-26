@@ -411,7 +411,6 @@ main {
 
 .fa-circle-minus {
     position: absolute;
-    z-index: 2;
     margin: 2px;
 }
 
@@ -429,21 +428,12 @@ main {
 }
 
 #side-menu-container {
-    display: grid;
-    grid-template-rows: 0.7em  auto 25em auto auto 1fr;
-    grid-template-columns: 25em;
-    grid-auto-rows: auto;
-    grid-template-areas:
-    'nav'
-    'close'
-    'poster'
-    'title'
-    'rating'
-    'commentary';
+    display: flex;
+    flex-direction: column;
     position: absolute;
     top: 0;
     right: 0;
-    height: 100vh;
+    min-height: 100vh;
     width: 25em;
     background-color: hsl(from var(--purple) h s calc(l - 30));
     color: white;
@@ -452,48 +442,57 @@ main {
 }
 
 #side-menu-container .sidebar-nav {
-    grid-row: nav;
     background-color: hsl(from var(--purple) h s calc(l + 30));
 
 }
 
 #side-menu-container .fa-circle-xmark {
-    grid-row: close;
     color: white;
     padding: 5px;
     font-size: 1.2em;
-    /* border: 1px solid white; */
 }
 
+.fa-circle-xmark:hover::before {
+    cursor: pointer;
+    color: rgb(231, 228, 216);
+}
+
+
 #side-menu-container img {
-    grid-row: poster;
     display: block;
     width: 17em;
     max-width: 100%;
     height: auto;
-    margin: auto;
+    margin: 5px auto;
 }
 
-#side-menu-container h2 {
-    text-align: center;
-    grid-row: title;
-    margin: 0.7em auto;
+#side-menu-container h1 {
+    margin: 2px auto;
 }
+
+#side-menu-container #movie-overview {
+    color: black;
+    padding: 20px;
+    margin: 7px 20px;
+    background-color: hsl(from var(--purple) h s calc(l + 40));
+} 
 
 #side-menu-container .rating-container {
-    grid-row: rating;
     padding: 10px 0;
     display: inline-block;
 }
 
 #side-menu-container .rating-container p {
-    display: inline;
+    display: block;
+    margin-bottom: 5px;
+    margin-left: 20px;
 }
 
 #side-menu-container #star-rating {
     display: inline;
     text-align: center;
-    /* border: 1px solid white; */
+    margin-left: 10px;
+    padding: 10px;
     width: 100%;
 }
 
@@ -502,20 +501,17 @@ main {
     color: var(--yellow);
 }
 
-#side-menu-container .comment-container {
-    grid-row: commentary;
-}
-
 .comment-container label {
     display: block;
-    margin: 5px;
+    margin-left: 20px;
+    margin-top: 30px;
 }
 
 .comment-container textarea {
     display: block;
     text-align: left;
     margin-top: 10px;
-    margin-left: 5px;
+    margin-left: 20px;
 
 }
 

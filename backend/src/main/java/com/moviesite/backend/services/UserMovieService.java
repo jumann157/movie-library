@@ -54,10 +54,13 @@ public class UserMovieService {
     }
 
     public MovieLibraryDTO convertToMovieLibraryDTO(UserMovies userMovie) {
+        Movie m = userMovie.getMovie();
         return new MovieLibraryDTO(
-            userMovie.getMovie().getTmdbId(),
-            userMovie.getMovie().getPosterPath(),
-            userMovie.getMovie().getTitle()
+            m.getTmdbId(),
+            m.getPosterPath(),
+            m.getTitle(),
+            m.getOverview(),
+            m.getReleaseDate()
             );
     }
 
