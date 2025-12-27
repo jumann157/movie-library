@@ -4,6 +4,8 @@ const movieFormTwo = document.querySelector(".movie-form.second");
 const descriptionMenu = document.querySelector("#description-side-menu");
 const movieCard = document.querySelectorAll(".movie-card");
 const libraryContainer = document.getElementById("library-container");
+const ratingContainer = document.getElementById("star-ratings");
+const stars = ratingContainer.querySelectorAll('i');
 const BASE_URL = 'http://localhost:8080';
 const TMDB_IMAGE_URL = 'https://image.tmdb.org/t/p/w500/';
 
@@ -58,6 +60,7 @@ libraryContainer.addEventListener('click', e => {
     }
 });
 
+//@ User Step - Description Menu: Open Description Menu
 function openDescriptionMenu(movieId) {
     
     const selectedMovie = libraryContainer.querySelector(`[data-tmdb-id="${movieId}"]`);
@@ -69,6 +72,13 @@ function openDescriptionMenu(movieId) {
     descriptionMenu.querySelector("p").innerHTML = selectedMovie.dataset.overview;
 }
 
+/**
+ * 
+ * @param {*} movieId -> the tmdb Id of the movie card the user clicked on (dataset-tmdb-id)
+ *  opens the description menu when user clicks a movie
+ *  description menu contains details of the movie clicked
+ *  can be closed via the minus icon
+ */
 function showOrHideDescriptionMenu(movieId) {
     openDescriptionMenu(movieId);
     const state = window.getComputedStyle(descriptionMenu).display;
@@ -226,7 +236,7 @@ function createMovieCard(movie) {
 // deletes movie card from library
 async function deleteMovie(tmdbId, movie) {
     try {
-        const res =  await fetch(`${BASE_URL}/library/${tmdbId}`, {
+        const res =  await fetch(`${BASE_URL}/library/delete/${tmdbId}`, {
             method: 'DELETE'
         });
     
@@ -308,5 +318,66 @@ async function sendMovieToBackend(movieElement) {
         }
     } catch(error) {
         console.error('Error adding movie to the library: ', error);
+    }
+}
+
+//@ User Step - Description Menu: 5 Star Rating
+let selectedRating = 0;
+// fill stars when hovering
+stars.forEach(star => {
+    star.addEventListener('mouseenter', () => {
+        fillRatingStars(parseInt(star.dataset.rating));
+    });
+});
+
+// unfill stars when not hovering
+ratingContainer.addEventListener('mouseleave', () => {
+    fillRatingStars(selectedRating);
+});
+
+// permanent star fill when clicked
+stars.forEach(star => {
+    star.addEventListener('click', () => {
+        const clickedRating = parseInt(star.dataset.rating);
+        
+        if (selectedRating === clickedRating) {
+            selectedRating = 0;  // clear if clicking same star
+            star.setAttribute("data-selected", "false");
+        } else {
+            selectedRating = clickedRating;  // save new rating
+            star.setAttribute("data-selected", "true");
+        }
+        
+        fillRatingStars(selectedRating);
+    });
+});
+
+function fillRatingStars(starNum) {
+    stars.forEach(star => {
+        const rate = star.dataset.rating;
+        if(rate <= starNum) {
+            star.classList.add("fa-solid");
+            star.classList.remove("fa-regular");
+        } else {
+            star.classList.remove("fa-solid");
+            star.classList.add("fa-regular");
+        }
+    });
+}
+
+async function saveMovieRatingAndComments(tmdbId, rating, comment) {
+    const res = await fetch(`${BASE_URL}/library/${tmdbId}/rating/`, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+            rating: rating,
+            comment: comment
+        })
+    });
+
+    if (!res.ok) {
+        alert("Error in saving");
     }
 }

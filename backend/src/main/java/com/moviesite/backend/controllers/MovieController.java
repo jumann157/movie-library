@@ -71,7 +71,7 @@ public class MovieController {
         return userMovieService.getUserLibrary(user);
     }
 
-    @DeleteMapping("/library/{tmdbId}")
+    @DeleteMapping("/library/delete/{tmdbId}")
     public ResponseEntity<Void> deleteMovie(@PathVariable Integer tmdbId){
         User user = userService.getUser(username);
         userMovieService.deleteUserMovie(user, tmdbId);
