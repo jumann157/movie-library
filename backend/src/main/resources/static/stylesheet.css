@@ -515,10 +515,16 @@ main {
 }
 
 .comment-container textarea {
+    field-sizing: content;
+    min-height: 4rem;
+    min-width: 20rem;
+    max-width: 20rem;
+    overflow-y: auto;
     display: block;
     text-align: left;
     margin-top: 10px;
     margin-left: 20px;
+    resize: none;
 }
 
 #search-results {
