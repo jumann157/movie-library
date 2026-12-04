@@ -83,9 +83,11 @@ public class UserMovieService {
 
     @Transactional
     public void saveUserMovieRatingAndComments(User user, int tmdbId, int rating, String comment) {
-        Optional<Movie> movie = movieRepo.findByTmdbId(tmdbId);
-        userMovieRepo.saveUserMovieRatingAndCommentsByMovieAndUser(movie.orElseThrow(), user, rating, comment);
-        System.out.println(userMovieRepo.findRatingByUserAndMovie(user, movie.orElseThrow()));
+        Movie movie = movieRepo.findByTmdbId(tmdbId).orElseThrow();
+        UserMovies userMovie = userMovieRepo.findByUserAndMovie(user, movie).orElseThrow();
+        userMovie.setRating(rating);
+        userMovie.setComments(comment);
+        userMovieRepo.save(userMovie);
     }
     // params -> tmdbId, rating, comments
     // get movie with corresponding tmdbId
