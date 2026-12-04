@@ -14,4 +14,7 @@ import com.moviesite.backend.entity.Movie;
 public interface UserMovieRepository extends JpaRepository<UserMovies, Long>{
     List<UserMovies> findByUser(User user);
     void deleteByMovieAndUser(Movie movie, User user);
+    void saveUserMovieRatingAndCommentsByMovieAndUser(Movie movie, User user, int rating, String comment);
+    int findRatingByUserAndMovie(User user, Movie movie);
+
 }

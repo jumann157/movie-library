@@ -68,6 +68,7 @@ function openDescriptionMenu(movieId) {
 
     // change the description elements to match the movie's details
     descriptionMenu.querySelector("img").src = TMDB_IMAGE_URL.concat(selectedMovie.dataset.posterPath);
+    descriptionMenu.querySelector("img").setAttribute("data-tmdb-id", movieId);
     descriptionMenu.querySelector("h1").innerHTML = selectedMovie.dataset.title;
     descriptionMenu.querySelector("p").innerHTML = selectedMovie.dataset.overview;
 }
@@ -364,6 +365,20 @@ function fillRatingStars(starNum) {
         }
     });
 }
+
+const descriptionMenuSaveBtn = document.getElementById("save-btn");
+console.log(descriptionMenuSaveBtn);
+descriptionMenuSaveBtn.addEventListener('click', () => {
+    const tmdbId = descriptionMenu.querySelector('img').dataset.tmdbId;
+    const comment = descriptionMenu.querySelector('.comment-container textarea').value;
+    console.log("button clicked ", tmdbId, " ", selectedRating,  " ", comment);
+    // saveMovieRatingAndComments(tmdbId, selectedRating, comment);
+});
+
+// document.addEventListener('click', (e) => {
+//     console.log('Clicked element:', e.target);
+//     console.log(e.composedPath());
+// });
 
 async function saveMovieRatingAndComments(tmdbId, rating, comment) {
     const res = await fetch(`${BASE_URL}/library/${tmdbId}/rating/`, {

@@ -67,15 +67,11 @@ public class UserMovieService {
     @Transactional
     public void deleteUserMovie(User user, Integer tmdbId) {
         Optional<Movie> movie = movieRepo.findByTmdbId(tmdbId);
-        System.out.println("All movies before deleting.");
-        printAllUserMovies(user);
         if(movie.isPresent()) {
             userMovieRepo.deleteByMovieAndUser(movie.orElseThrow(), user);
         } else {
             System.out.println("Movie is not present");
         }
-        System.out.println("All movies after deleting.");
-        printAllUserMovies(user);
     }
 
     public void printAllUserMovies(User user) {
@@ -84,4 +80,16 @@ public class UserMovieService {
             System.out.println(movie.getMovieTitle());
         }
     }
+
+    @Transactional
+    public void saveUserMovieRatingAndComments(User user, int tmdbId, int rating, String comment) {
+        Optional<Movie> movie = movieRepo.findByTmdbId(tmdbId);
+        userMovieRepo.saveUserMovieRatingAndCommentsByMovieAndUser(movie.orElseThrow(), user, rating, comment);
+        System.out.println(userMovieRepo.findRatingByUserAndMovie(user, movie.orElseThrow()));
+    }
+    // params -> tmdbId, rating, comments
+    // get movie with corresponding tmdbId
+    //usermovierepo add rating and comments by movie and by user
+
+
 }

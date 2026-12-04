@@ -12,6 +12,7 @@ import com.moviesite.backend.entity.User;
 import com.moviesite.backend.models.MovieDTO;
 import com.moviesite.backend.models.MovieLibraryDTO;
 import com.moviesite.backend.models.MovieResponse;
+import com.moviesite.backend.models.RatingRequest;
 import com.moviesite.backend.services.MovieService;
 import com.moviesite.backend.services.UserMovieService;
 import com.moviesite.backend.services.UserService;
@@ -76,6 +77,14 @@ public class MovieController {
         User user = userService.getUser(username);
         userMovieService.deleteUserMovie(user, tmdbId);
         return ResponseEntity.noContent().build();
+    }
+    
+    @PostMapping("/library/{tmdbId}/rating/")
+    public ResponseEntity<?> postMovieRatingAndComments(@PathVariable Integer tmdbId, @RequestBody RatingRequest request) {
+        //TODO: process POST request
+        User user = userService.getUser(username);
+        userMovieService.saveUserMovieRatingAndComments(user, tmdbId, request.getRating(), request.getComment());
+        return ResponseEntity.ok().build();
     }
     
 }
