@@ -3,6 +3,7 @@ package com.moviesite.backend;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.List;
@@ -12,6 +13,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 
 import com.moviesite.backend.entity.User;
+import com.moviesite.backend.exceptions.MovieNotFoundException;
 import com.moviesite.backend.models.MovieDTO;
 import com.moviesite.backend.models.MovieLibraryDTO;
 import com.moviesite.backend.services.MovieService;
@@ -58,6 +60,18 @@ class BackendApplicationTests {
 		// 0 clears the rating
 		userMovieService.saveUserMovieRatingAndComments(user, 999001, 0, "Loved it");
 		assertNull(findInLibrary(user, 999001).getRating());
+	}
+
+	@Test
+	void getMovieThrowsWhenTmdbIdWasNeverSaved() {
+		assertThrows(MovieNotFoundException.class, () -> movieService.getMovie(123456789));
+	}
+
+	@Test
+	void ratingAMovieNotInTheLibraryThrows() {
+		User user = userService.getUser("abc123");
+		assertThrows(MovieNotFoundException.class,
+			() -> userMovieService.saveUserMovieRatingAndComments(user, 123456789, 3, "x"));
 	}
 
 	private MovieLibraryDTO findInLibrary(User user, int tmdbId) {
