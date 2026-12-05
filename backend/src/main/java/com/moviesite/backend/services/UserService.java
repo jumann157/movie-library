@@ -15,9 +15,12 @@ public class UserService {
         createTestUser();
     }
 
+    // creates the test user on first startup only (username must be unique)
     private void createTestUser() {
-        User userTest = new User("abc123", "abc123@gmail.com", "mypass123");
-        userRepo.save(userTest);
+        if (userRepo.findByUsername("abc123").isEmpty()) {
+            User userTest = new User("abc123", "abc123@gmail.com", "mypass123");
+            userRepo.save(userTest);
+        }
     }
 
     public User getUser(String username) {

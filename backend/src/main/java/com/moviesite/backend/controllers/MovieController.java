@@ -3,6 +3,7 @@ package com.moviesite.backend.controllers;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
+import java.util.NoSuchElementException;
 
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.CrossOrigin;
@@ -13,6 +14,7 @@ import com.moviesite.backend.models.MovieDTO;
 import com.moviesite.backend.models.MovieLibraryDTO;
 import com.moviesite.backend.models.MovieResponse;
 import com.moviesite.backend.models.RatingRequest;
+import com.moviesite.backend.models.WatchedRequest;
 import com.moviesite.backend.services.MovieService;
 import com.moviesite.backend.services.UserMovieService;
 import com.moviesite.backend.services.UserService;
@@ -20,6 +22,7 @@ import com.moviesite.backend.services.UserService;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestParam;
 
@@ -55,7 +58,7 @@ public class MovieController {
         try {
             movieService.checkDuplicates(movie); // checks if movie already exists in Movie Entity (database), if not it adds it
             // checks if movie already exists in UserMovie Entity, if not it adds it
-            boolean isDuplicate = userMovieService.checkUserMovieDuplicates(userService.getUser("abc123"), movieService.getMovie(movie.getId()));
+            boolean isDuplicate = userMovieService.checkUserMovieDuplicates(userService.getUser(username), movieService.getMovie(movie.getId()));
             if(isDuplicate) {
                 return ResponseEntity.status(400).body("UserMovie already exists");
             }
@@ -68,7 +71,7 @@ public class MovieController {
 
     @GetMapping("/library")
     public List<MovieLibraryDTO> loadLibrary() {
-        User user = userService.getUser("abc123");
+        User user = userService.getUser(username);
         return userMovieService.getUserLibrary(user);
     }
 
@@ -79,12 +82,30 @@ public class MovieController {
         return ResponseEntity.noContent().build();
     }
     
-    @PostMapping("/library/{tmdbId}/rating/")
-    public ResponseEntity<?> postMovieRatingAndComments(@PathVariable Integer tmdbId, @RequestBody RatingRequest request) {
-        //TODO: process POST request
+    // saves the rating (1-5, or 0 to clear) and comment for a movie in the user's library
+    @PostMapping("/library/{tmdbId}/rating")
+    public ResponseEntity<String> postMovieRatingAndComments(@PathVariable Integer tmdbId, @RequestBody RatingRequest request) {
         User user = userService.getUser(username);
-        userMovieService.saveUserMovieRatingAndComments(user, tmdbId, request.getRating(), request.getComment());
+        try {
+            userMovieService.saveUserMovieRatingAndComments(user, tmdbId, request.getRating(), request.getComment());
+        } catch (NoSuchElementException e) {
+            return ResponseEntity.status(404).body("Movie is not in your library");
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.badRequest().body(e.getMessage());
+        }
         return ResponseEntity.ok().build();
     }
-    
+
+    // marks a movie in the user's library as watched or not watched
+    @PutMapping("/library/{tmdbId}/watched")
+    public ResponseEntity<String> setWatched(@PathVariable Integer tmdbId, @RequestBody WatchedRequest request) {
+        User user = userService.getUser(username);
+        try {
+            userMovieService.setWatched(user, tmdbId, request.isWatched());
+        } catch (NoSuchElementException e) {
+            return ResponseEntity.status(404).body("Movie is not in your library");
+        }
+        return ResponseEntity.ok().build();
+    }
+
 }

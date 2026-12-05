@@ -60,7 +60,10 @@ public class UserMovieService {
             m.getPosterPath(),
             m.getTitle(),
             m.getOverview(),
-            m.getReleaseDate()
+            m.getReleaseDate(),
+            userMovie.getRating(),
+            userMovie.getComments(),
+            userMovie.isWatched()
             );
     }
 
@@ -82,16 +85,28 @@ public class UserMovieService {
     }
 
     @Transactional
-    public void saveUserMovieRatingAndComments(User user, int tmdbId, int rating, String comment) {
-        Movie movie = movieRepo.findByTmdbId(tmdbId).orElseThrow();
-        UserMovies userMovie = userMovieRepo.findByUserAndMovie(user, movie).orElseThrow();
-        userMovie.setRating(rating);
-        userMovie.setComments(comment);
+    public void saveUserMovieRatingAndComments(User user, int tmdbId, Integer rating, String comment) {
+        if (rating != null && (rating < 0 || rating > 5)) {
+            throw new IllegalArgumentException("Rating must be between 0 and 5");
+        }
+        UserMovies userMovie = getUserMovie(user, tmdbId);
+        userMovie.setRating(rating == null || rating == 0 ? null : rating); // 0 means "no rating"
+        userMovie.setComments(comment == null || comment.isBlank() ? null : comment);
         userMovieRepo.save(userMovie);
     }
-    // params -> tmdbId, rating, comments
-    // get movie with corresponding tmdbId
-    //usermovierepo add rating and comments by movie and by user
+
+    @Transactional
+    public void setWatched(User user, int tmdbId, boolean watched) {
+        UserMovies userMovie = getUserMovie(user, tmdbId);
+        userMovie.setWatched(watched);
+        userMovieRepo.save(userMovie);
+    }
+
+    // throws NoSuchElementException if the movie is not in the user's library
+    private UserMovies getUserMovie(User user, int tmdbId) {
+        Movie movie = movieRepo.findByTmdbId(tmdbId).orElseThrow();
+        return userMovieRepo.findByUserAndMovie(user, movie).orElseThrow();
+    }
 
 
 }

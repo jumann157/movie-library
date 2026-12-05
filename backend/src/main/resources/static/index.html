@@ -39,11 +39,19 @@
                         <i class="fa-regular fa-star" data-rating="5"></i>
                     </div>
                 </div>
+                <div class="watched-container">
+                    <button type="button" id="watched-toggle" aria-pressed="false">
+                        <i class="fa-regular fa-eye-slash"></i> <span>Not watched yet</span>
+                    </button>
+                </div>
                 <div class="comment-container">
                     <label for="comment">Commentary:</label>
                     <textarea id="comment" name="user-comment" rows="5" cols="33"></textarea>
                 </div>
-                <button type="submit" id="save-btn">Save</button>
+                <div class="save-container">
+                    <button type="submit" id="save-btn">Save</button>
+                    <span id="save-status"></span>
+                </div>
             </div>
         </div>
     </main>

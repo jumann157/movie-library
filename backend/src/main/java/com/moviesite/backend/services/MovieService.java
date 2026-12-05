@@ -41,7 +41,9 @@ public class MovieService {
         String movieTitle = movie.getTitle();
         String movieOverview = movie.getOverview();
         String moviePosterPath = movie.getPoster();
-        LocalDate movieReleaseDate = LocalDate.parse(movie.getReleaseDate());
+        String releaseDate = movie.getReleaseDate();
+        // some TMDB movies have no release date
+        LocalDate movieReleaseDate = (releaseDate == null || releaseDate.isBlank()) ? null : LocalDate.parse(releaseDate);
         Movie movieRecord = new Movie(movieId, movieTitle, movieOverview, moviePosterPath, movieReleaseDate);
         return movieRecord;
     }
