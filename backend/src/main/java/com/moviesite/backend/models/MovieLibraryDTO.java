@@ -8,13 +8,20 @@ public class MovieLibraryDTO {
     private String movieTitle;
     private String overview;
     private LocalDate releaseDate;
+    private Integer rating;
+    private String comment;
+    private boolean watched;
 
-    public MovieLibraryDTO(int tmdbId, String posterPath, String movieTitle, String overview, LocalDate releaseDate) {
+    public MovieLibraryDTO(int tmdbId, String posterPath, String movieTitle, String overview, LocalDate releaseDate,
+            Integer rating, String comment, boolean watched) {
         this.tmdbId = tmdbId;
         this.posterPath =  posterPath;
         this.movieTitle = movieTitle;
         this.overview = overview;
         this.releaseDate = releaseDate;
+        this.rating = rating;
+        this.comment = comment;
+        this.watched = watched;
     }
 
     public int getTmdbId() {
@@ -55,4 +62,15 @@ public class MovieLibraryDTO {
         this.releaseDate = releaseDate;
     }
 
+    public Integer getRating() {
+        return rating;
+    }
+
+    public String getComment() {
+        return comment;
+    }
+
+    public boolean isWatched() {
+        return watched;
+    }
 }

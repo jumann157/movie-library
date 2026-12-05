@@ -606,3 +606,63 @@ main {
 #arrow-icons-container .fa-circle-left, #arrow-icons-container .fa-circle-right {
     padding: 3px 5px;
 }
+/* Watched toggle on movie cards (top right corner) */
+.movie-card .watched-icon {
+    position: absolute;
+    top: 0;
+    right: 0;
+    margin: 4px;
+    width: 1.6em;
+    height: 1.6em;
+    line-height: 1.6em;
+    text-align: center;
+    border-radius: 50%;
+    background-color: rgba(0, 0, 0, 0.55);
+    color: white;
+    cursor: pointer;
+}
+
+.movie-card .watched-icon.watched {
+    color: var(--yellow);
+}
+
+.movie-card .watched-icon:hover {
+    transform: scale(1.15);
+}
+
+/* Watched toggle in the side panel */
+#side-menu-container .watched-container {
+    margin-left: 20px;
+    margin-top: 10px;
+}
+
+#side-menu-container #watched-toggle {
+    font: inherit;
+    color: white;
+    background: none;
+    border: 1px solid white;
+    border-radius: 15px;
+    padding: 4px 12px;
+    cursor: pointer;
+}
+
+#side-menu-container #watched-toggle[aria-pressed="true"] {
+    color: black;
+    background-color: var(--yellow);
+    border-color: var(--yellow);
+}
+
+#side-menu-container .save-container {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+#side-menu-container .save-container #save-btn {
+    margin-top: 20px;
+}
+
+#side-menu-container #save-status {
+    margin-top: 20px;
+    font-size: 0.9em;
+}

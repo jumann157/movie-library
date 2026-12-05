@@ -71,6 +71,13 @@ function openDescriptionMenu(movieId) {
     descriptionMenu.querySelector("img").setAttribute("data-tmdb-id", movieId);
     descriptionMenu.querySelector("h1").innerHTML = selectedMovie.dataset.title;
     descriptionMenu.querySelector("p").innerHTML = selectedMovie.dataset.overview;
+
+    // load this movie's saved rating, comment and watched state
+    selectedRating = parseInt(selectedMovie.dataset.rating) || 0;
+    fillRatingStars(selectedRating);
+    descriptionMenu.querySelector('.comment-container textarea').value = selectedMovie.dataset.comment;
+    showWatchedInPanel(selectedMovie.dataset.watched === "true");
+    saveStatus.textContent = "";
 }
 
 /**
@@ -216,11 +223,25 @@ function createMovieCard(movie) {
     movieCard.dataset.posterPath = movie.posterPath;
     movieCard.dataset.overview = movie.overview;
     movieCard.dataset.releaseDate = movie.releaseDate;
+    movieCard.dataset.rating = movie.rating ?? 0;
+    movieCard.dataset.comment = movie.comment ?? "";
+    movieCard.dataset.watched = movie.watched ? "true" : "false";
 
     // add minus icon
     const minusIcon = document.createElement('i');
     minusIcon.className = "fa-solid fa-circle-minus";
-    minusIcon.addEventListener('click', () => deleteMovie(movie.tmdbId, movieCard));
+    minusIcon.addEventListener('click', e => {
+        e.stopPropagation(); // don't open the side panel for a movie being deleted
+        deleteMovie(movie.tmdbId, movieCard);
+    });
+
+    // add watched icon
+    const watchedIcon = document.createElement('i');
+    showWatchedOnCard(watchedIcon, movie.watched);
+    watchedIcon.addEventListener('click', e => {
+        e.stopPropagation(); // toggle without opening the side panel
+        toggleWatched(movie.tmdbId);
+    });
 
     // create img element for poster
     const posterImg = document.createElement('img');
@@ -230,6 +251,7 @@ function createMovieCard(movie) {
     
     // append to movieCard
     movieCard.appendChild(minusIcon);
+    movieCard.appendChild(watchedIcon);
     movieCard.appendChild(posterImg);
     return movieCard;
 }
@@ -243,6 +265,10 @@ async function deleteMovie(tmdbId, movie) {
     
         if(res.ok) {
             movie.remove();
+            // close the side panel if it was showing the deleted movie
+            if (descriptionMenu.querySelector('img').dataset.tmdbId == tmdbId) {
+                descriptionMenu.style.display = "none";
+            }
         } else {
             console.error("Failed to delete :(");
         }
@@ -368,11 +394,11 @@ function fillRatingStars(starNum) {
 
 const descriptionMenuSaveBtn = document.getElementById("save-btn");
 console.log(descriptionMenuSaveBtn);
+const saveStatus = document.getElementById("save-status");
 descriptionMenuSaveBtn.addEventListener('click', () => {
     const tmdbId = descriptionMenu.querySelector('img').dataset.tmdbId;
     const comment = descriptionMenu.querySelector('.comment-container textarea').value;
-    console.log("button clicked ", tmdbId, " ", selectedRating,  " ", comment);
-    // saveMovieRatingAndComments(tmdbId, selectedRating, comment);
+    saveMovieRatingAndComments(tmdbId, selectedRating, comment);
 });
 
 // document.addEventListener('click', (e) => {
@@ -381,18 +407,73 @@ descriptionMenuSaveBtn.addEventListener('click', () => {
 // });
 
 async function saveMovieRatingAndComments(tmdbId, rating, comment) {
-    const res = await fetch(`${BASE_URL}/library/${tmdbId}/rating/`, {
-        method: 'POST',
-        headers: {
-            'Content-Type': 'application/json'
-        },
-        body: JSON.stringify({
-            rating: rating,
-            comment: comment
-        })
-    });
+    saveStatus.textContent = "Saving...";
+    try {
+        const res = await fetch(`${BASE_URL}/library/${tmdbId}/rating`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+                rating: rating,
+                comment: comment
+            })
+        });
+        if (!res.ok) throw new Error(`${res.status}: ${await res.text()}`);
 
-    if (!res.ok) {
-        alert("Error in saving");
+        // keep the card in sync so reopening the panel shows the saved values
+        const card = libraryContainer.querySelector(`[data-tmdb-id="${tmdbId}"]`);
+        if (card) {
+            card.dataset.rating = rating;
+            card.dataset.comment = comment;
+        }
+        saveStatus.textContent = "Saved";
+    } catch (error) {
+        console.error('Error saving rating and comment: ', error);
+        saveStatus.textContent = "Couldn't save. Try again.";
     }
+}
+
+//@ User Step - Watched: toggled from the card icon or the side panel button
+const watchedToggle = document.getElementById("watched-toggle");
+watchedToggle.addEventListener('click', () => {
+    const tmdbId = descriptionMenu.querySelector('img').dataset.tmdbId;
+    toggleWatched(tmdbId);
+});
+
+async function toggleWatched(tmdbId) {
+    const card = libraryContainer.querySelector(`[data-tmdb-id="${tmdbId}"]`);
+    if (!card) return;
+    const watched = card.dataset.watched !== "true";
+
+    try {
+        const res = await fetch(`${BASE_URL}/library/${tmdbId}/watched`, {
+            method: 'PUT',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({ watched: watched })
+        });
+        if (!res.ok) throw new Error(`${res.status}: ${await res.text()}`);
+
+        card.dataset.watched = watched ? "true" : "false";
+        showWatchedOnCard(card.querySelector('.watched-icon'), watched);
+        // update the side panel too if it is showing this movie
+        if (descriptionMenu.querySelector('img').dataset.tmdbId == tmdbId) {
+            showWatchedInPanel(watched);
+        }
+    } catch (error) {
+        console.error('Error updating watched: ', error);
+    }
+}
+
+function showWatchedOnCard(icon, watched) {
+    icon.className = watched ? "fa-solid fa-eye watched-icon watched" : "fa-regular fa-eye-slash watched-icon";
+    icon.title = watched ? "Watched (click to undo)" : "Mark as watched";
+}
+
+function showWatchedInPanel(watched) {
+    watchedToggle.setAttribute("aria-pressed", watched ? "true" : "false");
+    watchedToggle.querySelector('i').className = watched ? "fa-solid fa-eye" : "fa-regular fa-eye-slash";
+    watchedToggle.querySelector('span').textContent = watched ? "Watched" : "Not watched yet";
 }

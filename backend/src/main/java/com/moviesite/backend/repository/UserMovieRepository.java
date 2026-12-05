@@ -13,8 +13,13 @@ import com.moviesite.backend.entity.Movie;
 
 @Repository
 public interface UserMovieRepository extends JpaRepository<UserMovies, Long>{
+    /** All library entries for a user. */
     List<UserMovies> findByUser(User user);
+
+    /** Removes a movie from a user's library. Must run inside a transaction. */
     void deleteByMovieAndUser(Movie movie, User user);
+
+    /** A user's library entry for one movie, if they have it. */
     Optional<UserMovies> findByUserAndMovie(User user, Movie movie);
 
 }
