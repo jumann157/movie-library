@@ -1,11 +1,17 @@
 package com.moviesite.backend.entity;
 
 import java.time.LocalDateTime;
+import java.util.HashSet;
+import java.util.Set;
 
 import jakarta.persistence.*;
 
 @Entity
-@Table(name = "User_Movies")
+@Table(
+    name = "User_Movies",
+    // a movie can only be in a user's library once
+    uniqueConstraints = @UniqueConstraint(name = "uk_user_movie", columnNames = {"user_id", "movie_id"})
+)
 public class UserMovies {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -53,6 +59,17 @@ public class UserMovies {
         unique = false
     )
     private LocalDateTime addedOn;
+
+    // the moods tagged on this library entry, stored in the User_Movie_Moods join table
+    // (user_movie_id, mood_id) as its primary key, so a mood can't be tagged twice.
+    // Hibernate deletes these rows when the entry is deleted.
+    @ManyToMany
+    @JoinTable(
+        name = "User_Movie_Moods",
+        joinColumns = @JoinColumn(name = "user_movie_id"),
+        inverseJoinColumns = @JoinColumn(name = "mood_id")
+    )
+    private Set<Mood> moods = new HashSet<>();
 
     public UserMovies() {
 
@@ -114,5 +131,9 @@ public class UserMovies {
 
     public LocalDateTime getAddedOn() {
         return addedOn;
+    }
+
+    public Set<Mood> getMoods() {
+        return moods;
     }
 }
