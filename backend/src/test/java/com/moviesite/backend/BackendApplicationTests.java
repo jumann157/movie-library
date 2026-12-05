@@ -18,7 +18,6 @@ import jakarta.persistence.EntityManager;
 
 import com.moviesite.backend.entity.Mood;
 import com.moviesite.backend.entity.User;
-import com.moviesite.backend.entity.UserMovieMoods;
 import com.moviesite.backend.entity.UserMovies;
 import com.moviesite.backend.repository.UserMovieRepository;
 import com.moviesite.backend.exceptions.MovieNotFoundException;
@@ -109,15 +108,19 @@ class BackendApplicationTests {
 			Mood mood = new Mood("test-laugh");
 			em.persist(mood);
 			UserMovies entry = userMovieRepo.findByUserAndMovie(user, movieService.getMovie(999004)).orElseThrow();
-			em.persist(new UserMovieMoods(entry, mood));
+			entry.getMoods().add(mood);
 		});
 
-		userMovieService.deleteUserMovie(user, 999004); // failed with a foreign key error before the cascade
+		Number before = tx.execute(status -> (Number) em.createNativeQuery(
+			"select count(*) from User_Movie_Moods").getSingleResult());
+		assertEquals(1L, before.longValue());
+
+		userMovieService.deleteUserMovie(user, 999004);
 
 		assertFalse(userMovieRepo.existsByUserAndMovie(user, movieService.getMovie(999004)));
-		Long links = tx.execute(status -> em.createQuery(
-			"select count(l) from UserMovieMoods l where l.mood.name = 'test-laugh'", Long.class).getSingleResult());
-		assertEquals(0L, links);
+		Number links = tx.execute(status -> (Number) em.createNativeQuery(
+			"select count(*) from User_Movie_Moods").getSingleResult());
+		assertEquals(0L, links.longValue());
 	}
 
 	private void addToLibrary(User user, int tmdbId) {

@@ -1,8 +1,8 @@
 package com.moviesite.backend.entity;
 
 import java.time.LocalDateTime;
-import java.util.ArrayList;
-import java.util.List;
+import java.util.HashSet;
+import java.util.Set;
 
 import jakarta.persistence.*;
 
@@ -60,9 +60,16 @@ public class UserMovies {
     )
     private LocalDateTime addedOn;
 
-    // the moods tagged on this library entry; deleted together with the entry
-    @OneToMany(mappedBy = "userMovies", cascade = CascadeType.ALL, orphanRemoval = true)
-    private List<UserMovieMoods> moods = new ArrayList<>();
+    // the moods tagged on this library entry, stored in the User_Movie_Moods join table
+    // (user_movie_id, mood_id) as its primary key, so a mood can't be tagged twice.
+    // Hibernate deletes these rows when the entry is deleted.
+    @ManyToMany
+    @JoinTable(
+        name = "User_Movie_Moods",
+        joinColumns = @JoinColumn(name = "user_movie_id"),
+        inverseJoinColumns = @JoinColumn(name = "mood_id")
+    )
+    private Set<Mood> moods = new HashSet<>();
 
     public UserMovies() {
 
@@ -126,7 +133,7 @@ public class UserMovies {
         return addedOn;
     }
 
-    public List<UserMovieMoods> getMoods() {
+    public Set<Mood> getMoods() {
         return moods;
     }
 }
