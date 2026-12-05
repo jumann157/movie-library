@@ -5,7 +5,11 @@ import java.time.LocalDateTime;
 import jakarta.persistence.*;
 
 @Entity
-@Table(name = "User_Movie_Moods")
+@Table(
+    name = "User_Movie_Moods",
+    // the same mood can only be tagged once on a library entry
+    uniqueConstraints = @UniqueConstraint(name = "uk_user_movie_mood", columnNames = {"user_movie_id", "mood_id"})
+)
 public class UserMovieMoods {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)

@@ -19,6 +19,9 @@ public interface UserMovieRepository extends JpaRepository<UserMovies, Long>{
     /** Removes a movie from a user's library. Must run inside a transaction. */
     void deleteByMovieAndUser(Movie movie, User user);
 
+    /** True if the movie is already in the user's library. */
+    boolean existsByUserAndMovie(User user, Movie movie);
+
     /** A user's library entry for one movie, if they have it. */
     Optional<UserMovies> findByUserAndMovie(User user, Movie movie);
 

@@ -11,8 +11,16 @@ import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.transaction.support.TransactionTemplate;
 
+import jakarta.persistence.EntityManager;
+
+import com.moviesite.backend.entity.Mood;
 import com.moviesite.backend.entity.User;
+import com.moviesite.backend.entity.UserMovieMoods;
+import com.moviesite.backend.entity.UserMovies;
+import com.moviesite.backend.repository.UserMovieRepository;
 import com.moviesite.backend.exceptions.MovieNotFoundException;
 import com.moviesite.backend.models.MovieDTO;
 import com.moviesite.backend.models.MovieLibraryDTO;
@@ -31,6 +39,9 @@ class BackendApplicationTests {
 	@Autowired MovieService movieService;
 	@Autowired UserMovieService userMovieService;
 	@Autowired UserService userService;
+	@Autowired UserMovieRepository userMovieRepo;
+	@Autowired EntityManager em;
+	@Autowired TransactionTemplate tx;
 
 	@Test
 	void contextLoads() {
@@ -72,6 +83,48 @@ class BackendApplicationTests {
 		User user = userService.getUser("abc123");
 		assertThrows(MovieNotFoundException.class,
 			() -> userMovieService.saveUserMovieRatingAndComments(user, 123456789, 3, "x"));
+	}
+
+	@Test
+	void addingTheSameMovieTwiceIsDetected() {
+		User user = userService.getUser("abc123");
+		addToLibrary(user, 999002);
+		assertTrue(userMovieService.checkUserMovieDuplicates(user, movieService.getMovie(999002)));
+		assertEquals(1, userMovieService.getUserLibrary(user).stream().filter(m -> m.getTmdbId() == 999002).count());
+	}
+
+	@Test
+	void databaseRejectsADuplicateLibraryEntry() {
+		User user = userService.getUser("abc123");
+		addToLibrary(user, 999003);
+		assertThrows(DataIntegrityViolationException.class,
+			() -> userMovieRepo.saveAndFlush(new UserMovies(user, movieService.getMovie(999003))));
+	}
+
+	@Test
+	void deletingAMovieWithMoodsAlsoDeletesItsMoodLinks() {
+		User user = userService.getUser("abc123");
+		addToLibrary(user, 999004);
+		tx.executeWithoutResult(status -> {
+			Mood mood = new Mood("test-laugh");
+			em.persist(mood);
+			UserMovies entry = userMovieRepo.findByUserAndMovie(user, movieService.getMovie(999004)).orElseThrow();
+			em.persist(new UserMovieMoods(entry, mood));
+		});
+
+		userMovieService.deleteUserMovie(user, 999004); // failed with a foreign key error before the cascade
+
+		assertFalse(userMovieRepo.existsByUserAndMovie(user, movieService.getMovie(999004)));
+		Long links = tx.execute(status -> em.createQuery(
+			"select count(l) from UserMovieMoods l where l.mood.name = 'test-laugh'", Long.class).getSingleResult());
+		assertEquals(0L, links);
+	}
+
+	private void addToLibrary(User user, int tmdbId) {
+		MovieDTO dto = new MovieDTO("Movie " + tmdbId, "/poster.jpg", "2020-01-01");
+		dto.setId(tmdbId);
+		movieService.checkDuplicates(dto);
+		userMovieService.checkUserMovieDuplicates(user, movieService.getMovie(tmdbId));
 	}
 
 	private MovieLibraryDTO findInLibrary(User user, int tmdbId) {

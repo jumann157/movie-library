@@ -36,17 +36,12 @@ public class UserMovieService {
      * @return true if the user already had the movie (nothing added), false if it was just added
      */
     public boolean checkUserMovieDuplicates(User u, Movie m) {
-        List<UserMovies> movies = userMovieRepo.findByUser(u); 
-        for (UserMovies umv : movies) {
-            System.out.println(umv.getMovie().getTitle());
-
-            Movie userMovie = umv.getMovie();
-            if(userMovie.equals(m)) {
-                return true; // duplicate is found, user already has movie added to their library
-            }
+        // the database compares by user id and movie id
+        if (userMovieRepo.existsByUserAndMovie(u, m)) {
+            return true; // user already has this movie in their library
         }
-        addUserMovie(u, m); // if not found (movie is NOT added to user's library), add a record
-        return false; // m is not found
+        addUserMovie(u, m);
+        return false;
     }
 
     /** Returns every movie in the user's library, with their rating, comment and watched state. */
